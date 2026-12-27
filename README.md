@@ -94,7 +94,7 @@ flowchart LR
 ## Install
 
 ```sh
-dsh plugin --profile web add @goodandready/dsh-approval-gate@0.1.32
+dsh plugin --profile web add @goodandready/dsh-approval-gate@0.1.33
 ```
 
 Zero external runtime npm dependencies (uses host `@deepseek-ai/cordis` and `@deepseek-ai/schemastery` peer dependencies only).
@@ -126,12 +126,16 @@ All options in `cordis.patch.yml` / DSH Settings (`volatile` fields update live 
 | `agentsRules` / `versionGuard` / `requireJustification` | `boolean` | `true` / `true` / `false` | Enable `AGENTS.md` parser, major version bump guard, escalation justification |
 | `enableRedundantSandboxRecovery` | `boolean` | `true` | Remediate redundant sandbox escalations |
 | `taskContract` | `any` | `undefined` | Optional task scope contract |
-| `classifierEndpoint` / `classifierApiKey` / `classifierModel` | `string` | `""` / `""` / `"gpt-4o-mini"` | Optional P3 semantic classifier settings |
+| `classifierEndpoint` / `classifierApiKey` / `classifierModel` | `string` | `""` / `""` / `""` | Optional P3 semantic classifier. `classifierModel` is a provider-specific id (`<provider-id>/<model-id>`); when it is empty the classifier stays disabled and never substitutes a foreign model |
+| `maxRouteBodyBytes` | `number` | `1048576` | HTTP body limit for `POST` routes; larger payloads are rejected with `413` |
+| `maxTimelineSessions` / `timelineSessionTtlMs` | `number` | `50` / `21600000` | Bounded audit-timeline retention: oldest sessions are evicted first, idle ones expire by TTL |
+| `publicOrigin` | `string` | `""` | Explicit public origin for same-origin checks behind a reverse proxy (only matched against `Origin`/`Referer`) |
+| `language` | `"en" \| "ru" \| "zh"` | `"en"` | Language of the injected agent guidance; RU is a functional prompt language, UI text always comes from dictionaries |
 | `classifierTimeout` / `classifierTimeoutPolicy` / `classifierMaxContext` / `classifierSlaMs` / `maxPayloadBytes` | `number` / `union` | `3000` / `"strict"` / `1000` / `2000` / `65536` | Classifier timeout, context size, SLA, and payload limits |
 
 ## HTTP routes and CLI
 
-All HTTP routes under `/dsh-approval-gate/*` enforce **fail-closed request validation** (`isTrustedRequest`: host connection auth service + loopback `Host`/`Origin`/`Referer` + non-cross-site `Sec-Fetch-Site`), returning `403` to untrusted requests:
+All HTTP routes under `/dsh-approval-gate/*` enforce **fail-closed request validation** (`isTrustedRequest`): the request `Host` is the only authority (`X-Forwarded-*` is ignored), `Origin`/`Referer` must match it (or the configured `publicOrigin`), and state-changing methods additionally require `Sec-Fetch-Site: same-origin|none` plus an explicit `Origin`, otherwise `403`. Bodies are capped by `maxRouteBodyBytes` (`413` when exceeded), and malformed `/rules` payloads are rejected with `400` without touching engine state. Retained timeline sessions are bounded by `maxTimelineSessions` and `timelineSessionTtlMs`:
 
 | Route | Method | Description |
 |---|---|---|
@@ -153,3 +157,7 @@ npm run eval        # Run benchmark security evaluation (dsh-approval-eval)
 ## License
 
 MIT © [GooDAnDReaDY](https://github.com/GooDAnDReaDY)
+
+## Requirements
+
+- DeepSeek Harness (`dsh`), `engines.dsh`: `>=0.2.1-rc.2 <0.4.0-0 || >=0.3.0-alpha.1 <0.4.0-0 || >=0.4.0-rc.1 <0.5.0-0`.

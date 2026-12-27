@@ -10,4 +10,3 @@ openwiki/
 .worktrees/
 coverage/
 *.tgz
-.gitea/

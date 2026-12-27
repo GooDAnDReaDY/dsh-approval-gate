@@ -94,7 +94,7 @@ flowchart LR
 ## Установка
 
 ```sh
-dsh plugin --profile web add @goodandready/dsh-approval-gate@0.1.32
+dsh plugin --profile web add @goodandready/dsh-approval-gate@0.1.33
 ```
 
 Нулевые внешние runtime-зависимости (только peer-зависимости хоста `@deepseek-ai/cordis` и `@deepseek-ai/schemastery`).
@@ -118,6 +118,7 @@ dsh plugin --profile web add @goodandready/dsh-approval-gate@0.1.32
 | `maxSnapshotsPerSession` / `maxSnapshotBytes` | `number` | `50` / `1048576` | Ограничения на откат-снапшоты до выполнения |
 | `maxFilesPerSession` / `isolateTempRoots` / `agentsRules` / `versionGuard` / `requireJustification` / `enableRedundantSandboxRecovery` | `number` / `boolean` | `10` / `true` / `true` / `true` / `false` / `true` | Защита от избыточных правок, изоляция temp-путей, правила `AGENTS.md`, контроль major-версий |
 | Параметры классификатора P3 (`classifier*`, `maxPayloadBytes`, `taskContract`) | разный | см. `lib/index.js` | Настройки опционального семантического классификатора и контракта задачи |
+| `maxRouteBodyBytes` / `maxTimelineSessions` / `timelineSessionTtlMs` / `publicOrigin` / `language` | разный | `1048576` / `50` / `21600000` / `""` / `"en"` | Лимит тела HTTP (`413` при превышении), ограниченное хранение таймлайна, публичный origin для прокси и язык инжектируемого guidance. `classifierModel` обязателен при заданном `classifierEndpoint` (плейсхолдер `<provider-id>/<model-id>`), иначе классификатор выключен |
 
 ## HTTP-маршруты и CLI
 

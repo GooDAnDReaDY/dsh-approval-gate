@@ -1,4 +1,38 @@
+## 0.1.37 (2026-12-27)
+
+### Compatibility
+- DSH `0.4.0-rc.1`: `engines.dsh` and DSH `@deepseek-ai/dsh-*` peer ranges extended with `>=0.4.0-rc.1 <0.5.0-0` while preserving 0.2/0.3 support (#249).
+- Verified DSH 0.4 runtime/UI contracts and added semver regression coverage.
+
+## 0.1.36 (2026-12-24)
+
+### Added
+- Vendored internal dsh-plugin-kit 0.2.0 into lib/kit/ (no runtime package dependency).
+- Standard files and scripts/dsh-plugin-check.mjs; npm run check:self.
+
 # Changelog
+## 0.1.35 (2026-12-19)
+
+- DSH 0.3 Desktop (#212): timeline service HTTP routes honor the admitted owner Peer from DSH 0.3 WebServer for shell-forwarded requests; legacy checks remain.
+- Compatibility (#213): added engines.dsh with explicit 0.3 arm.
+
+
+## 0.1.34
+
+- Fix: Volatile-настройки применяются без перезапуска. `unattended`, `unattendedPolicies`, `toolName`, `fileWriteTools`, `maxPayloadBytes`, `isolateTempRoots`, `maxFilesPerSession`, `classifier*`, `classifierSlaMs` и `classifierTimeoutPolicy` больше не фиксируются в замыкании `apply()`: при `loader/volatile-update` они пробрасываются в живой движок, правило `unattended` действует сразу, классификатор пересоздаётся при изменении отпечатка настроек, лимит файлов и SLA обновляются в `overengineeringGuard` / `latencyTracker` (Fixes: #209).
+- Refactor: логика живой синхронизации вынесена в `lib/live-config.js` (`syncEngineConfig`, `classifierConfigKey`), `lib/index.js` остаётся в пределах 600 строк; мёртвый третий аргумент `readKnobs` убран (Refs: #209).
+- Docs: в `docs/design/DESIGN.md` зафиксирован перечень live-полей и решение по патчу `Schema.prototype.volatile`; добавлены `test/live-config-sync.test.mjs` (6 тестов) и `test/schema-volatile-patch.test.mjs` (2 теста) (Fixes: #210).
+- Docs: обновлены `docs/design/DESIGN.md` и `CHANGELOG.md`.
+
+## 0.1.33
+
+- Security: `isTrustedRequest` больше не доверяет `X-Forwarded-Host` — авторитетом считается только `Host` запроса (или явный `publicOrigin`); для `POST`/`PUT`/`PATCH`/`DELETE` проверка fail-closed: требуются `Sec-Fetch-Site: same-origin|none` и явный `Origin`, в fallback-режиме без `connection` дополнительно loopback-сокет; `POST /rules` валидирует форму `rules`/`whitelistPaths` и отвечает `400` без изменения состояния движка (Fixes: #203).
+- Security: `parseBody` в HTTP-маршрутах ограничен `maxRouteBodyBytes` (1 MiB, настраивается), при превышении возвращает `413` и закрывает соединение; `contextLines` в `/diff` зажат в 0..200 (Fixes: #204).
+- Fix: `TimelineService` хранит сессии ограниченно — LRU по `maxTimelineSessions` (50) и TTL по `timelineSessionTtlMs` (6 ч), `session/disposed` очищает таймлайн сессии, `pruneSessions()` вызывается при записи и чтении (Fixes: #205).
+- Fix/L10n: русские строки удалены из `lib/turn-card.js` и `lib/escalation.js` (EN/ZH остаются в плагине, RU приходит только из `dsh-russian-lang`); русский в `lib/guidance.js` зафиксирован как функциональный язык промпта, добавлена настройка `language` и регрессионный тест на отсутствие Cyrillic вне `guidance.js` (Fixes: #206).
+- Fix: `classifierModel` больше не имеет хардкод-дефолта — при заданном `classifierEndpoint` без модели классификатор выключен, пишется одно предупреждение, вердикт `ask` с причиной `classifier-model-not-configured`; README использует плейсхолдер `<provider-id>/<model-id>` (Fixes: #207).
+- Refactor: `lib/index.js` снова в пределах 600 строк — конфигурация классификатора и жизненный цикл таймлайна вынесены в `lib/classifier-config.js` и `lib/timeline-lifecycle.js`; добавлен регрессионный набор `test/audit-203-207.test.mjs` (11 тестов).
+- Docs: обновлены `README.md`, `README.ru.md`, `README.zh.md`, `docs/design/DESIGN.md` (политика маршрутов, хранение таймлайна, классификатор, язык guidance) и `CHANGELOG.md`.
 
 ## 0.1.32
 

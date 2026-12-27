@@ -1,6 +1,6 @@
 {
   "name": "@goodandready/dsh-approval-gate",
-  "version": "0.1.32",
+  "version": "0.1.37",
   "description": "Command safety gate and audit UI for DeepSeek Harness: blocks recognized dangerous operations, enforces workspace policies, and requests DSH approval when syntax cannot be verified.",
   "type": "module",
   "main": "lib/index.js",
@@ -11,7 +11,7 @@
     "./client": "./lib/client.js"
   },
   "files": [
-    "lib",
+    "lib/",
     "rules",
     "cordis.patch.yml",
     "README.md",
@@ -19,7 +19,8 @@
     "README.ru.md",
     "CHANGELOG.md",
     "LICENSE",
-    "bin"
+    "bin",
+    "SECURITY.md"
   ],
   "dsh": {
     "bundle": {
@@ -41,7 +42,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/GooDAnDReaDY/dsh-approval-gate.git"
+    "url": "https://github.com/GooDAnDReaDY/dsh-approval-gate.git"
   },
   "homepage": "https://github.com/GooDAnDReaDY/dsh-approval-gate#readme",
   "bugs": {
@@ -49,7 +50,8 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "eval": "node bin/eval.mjs"
+    "eval": "node bin/eval.mjs",
+    "check:self": "node scripts/dsh-plugin-check.mjs --root ."
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
@@ -66,5 +68,9 @@
   "bin": {
     "dsh-approval-eval": "./bin/eval.mjs"
   },
-  "packageManager": "npm@10.9.8"
+  "packageManager": "npm@10.9.8",
+  "engines": {
+    "dsh": ">=0.2.1-rc.2 <0.4.0-0 || >=0.3.0-alpha.1 <0.4.0-0 || >=0.4.0-rc.1 <0.5.0-0",
+    "node": ">=22"
+  }
 }

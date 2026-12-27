@@ -94,7 +94,7 @@ flowchart LR
 ## 安装
 
 ```sh
-dsh plugin --profile web add @goodandready/dsh-approval-gate@0.1.32
+dsh plugin --profile web add @goodandready/dsh-approval-gate@0.1.33
 ```
 
 零外部运行时依赖（仅依赖宿主提供的 `@deepseek-ai/cordis` 与 `@deepseek-ai/schemastery`）。
@@ -118,6 +118,7 @@ dsh plugin --profile web add @goodandready/dsh-approval-gate@0.1.32
 | `maxSnapshotsPerSession` / `maxSnapshotBytes` | `number` | `50` / `1048576` | 单会话文件快照保留数量与大小上限 |
 | `maxFilesPerSession` / `isolateTempRoots` / `agentsRules` / `versionGuard` / `requireJustification` / `enableRedundantSandboxRecovery` | 数值 / 布尔 | `10` / `true` / `true` / `true` / `false` / `true` | 过度变更保护、临时目录隔离、`AGENTS.md` 规则与版本升级保护 |
 | `classifierEndpoint` 等 P3 选项 | 字符 / 数值 | 见 `lib/index.js` | 可选语义分类器地址、密钥、模型及超时策略 |
+| `maxRouteBodyBytes` / `maxTimelineSessions` / `timelineSessionTtlMs` / `publicOrigin` / `language` | 混合 | `1048576` / `50` / `21600000` / `""` / `"en"` | HTTP 请求体上限（超出返回 `413`）、审计时间线的有界保留、反向代理下的公开 origin、注入 guidance 的语言。设置 `classifierEndpoint` 时必须提供 `classifierModel`（`<provider-id>/<model-id>`），否则分类器保持关闭 |
 
 ## HTTP 路由与 CLI
 
